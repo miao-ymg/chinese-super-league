@@ -25,4 +25,12 @@ extension Color {
 
         self.init(red: red, green: green, blue: blue)
     }
+
+    /// Luminance based on Rec. 709 luma coefficients
+    var luminance: Double {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+        UIColor(self).getRed(&red, green: &green, blue: &blue, alpha: nil)
+
+        return 0.213 * red + 0.715 * green + 0.072 * blue
+    }
 }
