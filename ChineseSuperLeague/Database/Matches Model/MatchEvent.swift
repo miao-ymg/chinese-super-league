@@ -37,9 +37,11 @@ class MatchEvent: PersistableModelWithFK {
 class GoalEvent: MatchEvent {
     var goalType: String
     var goalscorerId: Int
-    var goalscorerName: String
+    var goalscorerFirstName: String
+    var goalscorerLastName: String?
     var assistId: Int?
-    var assistName: String?
+    var assistFirstName: String?
+    var assistLastName: String?
     var newScoreHome: Int?
     var newScoreAway: Int?
 
@@ -48,9 +50,11 @@ class GoalEvent: MatchEvent {
 
         self.goalType = goalDto.goalType
         self.goalscorerId = goalDto.goalscorer.id
-        self.goalscorerName = goalDto.goalscorer.name
+        self.goalscorerFirstName = goalDto.goalscorer.name.first
+        self.goalscorerLastName = goalDto.goalscorer.name.last
         self.assistId = goalDto.assist?.id
-        self.assistName = goalDto.assist?.name
+        self.assistFirstName = goalDto.assist?.name.first
+        self.assistLastName = goalDto.assist?.name.last
         self.newScoreHome = goalDto.newScore.home
         self.newScoreAway = goalDto.newScore.away
         super.init(from: dto, foreignKey: foreignKey)
@@ -63,7 +67,8 @@ class GoalEvent: MatchEvent {
 class CardEvent: MatchEvent {
     var cardType: String
     var playerId: Int
-    var playerName: String
+    var playerFirstName: String
+    var playerLastName: String?
     var missesNextMatch: Bool
 
     required init(from dto: MatchEventDTO, foreignKey: Match) {
@@ -71,7 +76,8 @@ class CardEvent: MatchEvent {
 
         self.cardType = cardDto.cardType
         self.playerId = cardDto.player.id
-        self.playerName = cardDto.player.name
+        self.playerFirstName = cardDto.player.name.first
+        self.playerLastName = cardDto.player.name.last
         self.missesNextMatch = cardDto.missesNextMatch
         super.init(from: dto, foreignKey: foreignKey)
     }
@@ -82,18 +88,22 @@ class CardEvent: MatchEvent {
 @Model
 class SubstitutionEvent: MatchEvent {
     var playerInId: Int
-    var playerInName: String
+    var playerInFirstName: String
+    var playerInLastName: String?
     var playerOutId: Int
-    var playerOutName: String
+    var playerOutFirstName: String
+    var playerOutLastName: String?
     var reason: String?
 
     required init(from dto: MatchEventDTO, foreignKey: Match) {
         guard case .sub(let subDto) = dto.eventTypeData else { fatalError() }
 
         self.playerInId = subDto.playerIn.id
-        self.playerInName = subDto.playerIn.name
+        self.playerInFirstName = subDto.playerIn.name.first
+        self.playerInLastName = subDto.playerIn.name.last
         self.playerOutId = subDto.playerOut.id
-        self.playerOutName = subDto.playerOut.name
+        self.playerOutFirstName = subDto.playerOut.name.first
+        self.playerOutLastName = subDto.playerOut.name.last
         self.reason = subDto.reason
         super.init(from: dto, foreignKey: foreignKey)
     }
@@ -121,14 +131,16 @@ class VideoAssistEvent: MatchEvent {
 class MissEvent: MatchEvent {
     var missType: String
     var playerId: Int
-    var playerName: String
+    var playerFirstName: String
+    var playerLastName: String?
 
     required init(from dto: MatchEventDTO, foreignKey: Match) {
         guard case .miss(let missDto) = dto.eventTypeData else { fatalError() }
 
         self.missType = missDto.missType
         self.playerId = missDto.player.id
-        self.playerName = missDto.player.name
+        self.playerFirstName = missDto.player.name.first
+        self.playerLastName = missDto.player.name.last
         super.init(from: dto, foreignKey: foreignKey)
     }
 }

@@ -10,6 +10,7 @@ import Foundation
 @MainActor
 class MatchViewModel: ObservableObject {
     var match: Match
+    var events: [MatchEvent] = []
     var home: Team?
     var away: Team?
 
@@ -33,6 +34,14 @@ class MatchViewModel: ObservableObject {
             try DatabaseService.store(as: SubstitutionEvent.self, dtos: matchDetails.events.filter { $0.eventType == "sub" }, foreignKey: match)
             try DatabaseService.store(as: VideoAssistEvent.self, dtos: matchDetails.events.filter { $0.eventType == "var" }, foreignKey: match)
             try DatabaseService.store(as: MissEvent.self, dtos: matchDetails.events.filter { $0.eventType == "miss" }, foreignKey: match)
+
+            // Loading events for the selected match
+            let matchId = self.match.id
+            events = try DatabaseService.queryAll(
+                for: MatchEvent.self,
+                where: #Predicate { $0.match.id == matchId }
+            )
+            .sorted { $0.seqNumber < $1.seqNumber }
 
             try DatabaseService.deleteEvents()
         } catch {
