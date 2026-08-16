@@ -29,12 +29,8 @@ struct LeagueTableRow: View {
                 // Team
                 HStack(spacing: 8) {
                     // Logo
-                    if let logo = MemoryCache.getMiniTeamLogo(id: standing.teamId) {
-                        Image(uiImage: logo)
-                            .resizable()
-                            .interpolation(.high)
-                            .frame(width: logoSize, height: logoSize)
-                    }
+                    TeamLogoView(teamId: standing.teamId, logoSize: logoSize)
+
                     Text("\(standingData.shortName ?? standing.teamName)")
                         .font(.poppinsFont(fontSize - 1, weight: .regular))
                 }
