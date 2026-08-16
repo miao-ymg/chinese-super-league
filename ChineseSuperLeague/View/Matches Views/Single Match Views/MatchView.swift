@@ -69,7 +69,9 @@ struct MatchView: View {
         VStack(spacing: 0) {
             MatchToolbar(vm: vm)
 
-            Text("\(vm.match.homeTeamName) - \(vm.match.awayTeamName)")
+            MatchSummaryView(vm: vm)
+
+            Text("")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.dark1)
         }

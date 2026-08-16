@@ -9,11 +9,11 @@ import SwiftUI
 
 // ----- CONSTANTS -----
 
-let boxSize: CGFloat = 36
-let boxRatio: CGFloat = 7/8
-let boxSpacing: CGFloat = 2
-let boxCornerRadius: CGFloat = boxSpacing
-let cardCornerRadius: CGFloat = 12
+private let boxSize: CGFloat = 36
+private let boxRatio: CGFloat = 7/8
+private let boxSpacing: CGFloat = 2
+private let boxCornerRadius: CGFloat = boxSpacing
+private let cardCornerRadius: CGFloat = 12
 
 // ----- VIEWS -----
 
@@ -32,12 +32,13 @@ struct LogoBox: View {
             }
         }
         .frame(width: boxSize, height: boxSize)
-        .background(team.map { Color(hex: $0.color) } ?? Color.dark8)
+        .background(applyTeamColor(team?.color, fallback: .dark8))
         .cornerRadius(boxCornerRadius)
     }
 }
 
-struct GoalBox: View {
+/// Goal box used in the matches overview
+private struct GoalBox: View {
     var goals: Int
     var status: MatchStatus
 
