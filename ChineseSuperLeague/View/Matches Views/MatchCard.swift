@@ -18,21 +18,17 @@ private let cardCornerRadius: CGFloat = 12
 // ----- VIEWS -----
 
 struct LogoBox: View {
-    let team: Team?
+    let teamId: Int
+    let teamColor: String?
 
     var body: some View {
         let logoSize: CGFloat = 26
 
         ZStack {
-            if let team, let logo = MemoryCache.getMiniTeamLogo(id: team.id) {
-                Image(uiImage: logo)
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: logoSize, height: logoSize)
-            }
+            TeamLogoView(teamId: teamId, logoSize: logoSize)
         }
         .frame(width: boxSize, height: boxSize)
-        .background(applyTeamColor(team?.color, fallback: .dark8))
+        .background(applyTeamColor(teamColor, fallback: .dark8))
         .cornerRadius(boxCornerRadius)
     }
 }
@@ -88,7 +84,7 @@ struct MatchCard: View {
                 Text(home?.nameShort ?? match.homeTeamName)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 HStack(spacing: boxSpacing) {
-                    LogoBox(team: home)
+                    LogoBox(teamId: match.homeTeamId, teamColor: home?.color)
 
                     // Scoreboard or Kick-off time
                     if status.isPreMatch {
@@ -104,7 +100,7 @@ struct MatchCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: boxCornerRadius))
                     }
 
-                    LogoBox(team: away)
+                    LogoBox(teamId: match.awayTeamId, teamColor: away?.color)
                 }
                 Text(away?.nameShort ?? match.awayTeamName)
                     .frame(maxWidth: .infinity, alignment: .leading)

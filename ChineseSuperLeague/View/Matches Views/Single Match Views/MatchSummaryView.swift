@@ -15,20 +15,15 @@ private let boxCornerRadius: CGFloat = 2
 
 
 struct TeamLabel: View {
+    let teamId: Int
     let name: String
-    let logo: UIImage?
     let useDarkText: Bool
 
     var body: some View {
         let fontSize: CGFloat = 18
 
         VStack(spacing: 12) {
-            if let logo {
-                Image(uiImage: logo)
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: logoSize, height: logoSize)
-            }
+            TeamLogoView(teamId: teamId, logoSize: logoSize)
 
             Text(name)
                 .frame(width: 144)
@@ -69,16 +64,16 @@ struct MatchSummaryView: View {
             ZStack(alignment: .top) {
                 // Home team
                 TeamLabel(
+                    teamId: vm.match.homeTeamId,
                     name: vm.home?.nameFull ?? vm.match.homeTeamName,
-                    logo: MemoryCache.getMiniTeamLogo(id: vm.match.homeTeamId),
                     useDarkText: useDarkColor(background: vm.home?.color, threshold: lumaThreshold)
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 // Away team
                 TeamLabel(
+                    teamId: vm.match.awayTeamId,
                     name: vm.away?.nameFull ?? vm.match.awayTeamName,
-                    logo: MemoryCache.getMiniTeamLogo(id: vm.match.awayTeamId),
                     useDarkText: useDarkColor(background: vm.away?.color, threshold: lumaThreshold)
                 )
                 .frame(maxWidth: .infinity, alignment: .trailing)
