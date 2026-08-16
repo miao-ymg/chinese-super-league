@@ -20,6 +20,16 @@ struct NamedEntityDTO: Decodable {
     let name: String
 }
 
+struct PersonDTO: Decodable {
+    let id: Int
+    let name: PersonNameDTO
+}
+
+struct PersonNameDTO: Decodable {
+    let first: String
+    let last: String?
+}
+
 struct TimeElapsedDTO: Decodable {
     let regular: Int?
     let added: Int?

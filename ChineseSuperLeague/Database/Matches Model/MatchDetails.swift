@@ -13,7 +13,8 @@ class MatchDetails: PersistableModel {
 
     var venueName: String?
     var venueLocation: String?
-    var refereeName: String?
+    var refereeFirstName: String?
+    var refereeLastName: String?
     var refereeNationality: String?
     var attendance: Int?
 
@@ -21,7 +22,8 @@ class MatchDetails: PersistableModel {
         self.id = dto.matchId
         self.venueName = dto.context.venue.name
         self.venueLocation = dto.context.venue.location
-        self.refereeName = dto.context.referee.name
+        self.refereeFirstName = dto.context.referee.name?.first
+        self.refereeLastName = dto.context.referee.name?.last
         self.refereeNationality = dto.context.referee.nationality
         self.attendance = dto.context.attendance
     }

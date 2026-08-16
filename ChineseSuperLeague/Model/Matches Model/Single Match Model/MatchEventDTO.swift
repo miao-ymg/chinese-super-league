@@ -54,20 +54,20 @@ enum EventTypeDataDTO {
 
 struct GoalEventDTO: Decodable {
     let goalType: String
-    let goalscorer: NamedEntityDTO
-    let assist: NamedEntityDTO?
+    let goalscorer: PersonDTO
+    let assist: PersonDTO?
     let newScore: HomeAwayValuesDTO
 }
 
 struct CardEventDTO: Decodable {
     let cardType: String
-    let player: NamedEntityDTO
+    let player: PersonDTO
     let missesNextMatch: Bool
 }
 
 struct SubstitutionEventDTO: Decodable {
-    let playerIn: NamedEntityDTO
-    let playerOut: NamedEntityDTO
+    let playerIn: PersonDTO
+    let playerOut: PersonDTO
     let reason: String?
 }
 
@@ -78,5 +78,5 @@ struct VideoAssistEventDTO: Decodable {
 
 struct MissEventDTO: Decodable {
     let missType: String
-    let player: NamedEntityDTO
+    let player: PersonDTO
 }
