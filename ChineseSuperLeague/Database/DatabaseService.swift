@@ -49,8 +49,11 @@ enum DatabaseService {
     }
 
     /// Checks whether the store contains any entities of the given model type
-    static func hasNoEntries<M: PersistentModel>(for type: M.Type) throws -> Bool {
-        var descriptor = FetchDescriptor<M>()
+    static func hasNoEntries<M: PersistentModel>(
+        for type: M.Type,
+        where predicate: Predicate<M>? = nil
+    ) throws -> Bool {
+        var descriptor = FetchDescriptor<M>(predicate: predicate)
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).isEmpty
     }
