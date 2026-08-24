@@ -5,6 +5,7 @@
 //  Created by Sam Miao on 04.07.26.
 //
 
+import Foundation
 import SwiftData
 import os
 
@@ -54,9 +55,12 @@ enum DatabaseService {
         return try context.fetch(descriptor).isEmpty
     }
 
-    /// Query all entities of the given model type from the database
-    static func queryAll<M: PersistentModel>(for type: M.Type) throws -> [M] {
-        let descriptor = FetchDescriptor<M>()
+    /// Query all entities of the given model type from the database, optionally filtered by a predicate
+    static func queryAll<M: PersistentModel>(
+        for type: M.Type,
+        where predicate: Predicate<M>? = nil
+    ) throws -> [M] {
+        let descriptor = FetchDescriptor<M>(predicate: predicate)
         return try context.fetch(descriptor)
     }
 }

@@ -30,6 +30,6 @@ struct VenueDTO: Decodable {
 }
 
 struct RefereeDTO: Decodable {
-    let name: String?
+    let name: PersonNameDTO?
     let nationality: String?
 }
