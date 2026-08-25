@@ -61,6 +61,9 @@ struct MatchToolbar: View {
 struct MatchView: View {
     @StateObject private var vm: MatchViewModel
 
+    private let tabs = ["Events", "Lineups", "Stats & Info"]
+    @State private var activeTab: String = "Events"
+
     init(match: Match, home: Team?, away: Team?) {
         _vm = StateObject(wrappedValue: MatchViewModel(match: match, home: home, away: away))
     }
@@ -71,9 +74,19 @@ struct MatchView: View {
 
             MatchSummaryView(vm: vm)
 
-            Text("")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.dark1)
+            TabBarView(activeTab: $activeTab, tabs: tabs)
+
+            // Active tab content
+            Group {
+                switch tabs.firstIndex(of: activeTab) {
+                case 0:     Text("Events")
+                case 1:     Text("Lineups")
+                case 2:     Text("Stats & Info")
+                default:    Color.clear
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.dark1)
         }
         .background(.dark2)
         .navigationBarBackButtonHidden(true)

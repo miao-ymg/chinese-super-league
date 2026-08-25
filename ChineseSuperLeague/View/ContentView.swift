@@ -32,7 +32,7 @@ struct ContentView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 // Custom TabView
-                TabBarView(activeTab: $activeTab)
+                MyTabView(activeTab: $activeTab)
             }
             .background(Color.dark2)
         }

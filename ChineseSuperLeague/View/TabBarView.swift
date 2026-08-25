@@ -2,55 +2,57 @@
 //  TabBarView.swift
 //  ChineseSuperLeague
 //
-//  Created by Sam Miao on 21.04.26.
+//  Created by Sam Miao on 25.08.26.
 //
 
 import SwiftUI
 
-struct TabItemView: View {
-    @Binding var activeTab: Tab
-    let thisTab: Tab
+private let xPadding: CGFloat = 20
 
-    let iconSize: CGFloat = 25
+
+private struct TabItem: View {
+    @Binding var activeTab: String
+    let thisTab: String
+    let namespace: Namespace.ID
 
     var body: some View {
         let isSelected = (thisTab == activeTab)
-        let tabLabel = thisTab.rawValue
 
-        VStack(spacing: 3) {
-            // Tab icon
-            Image("icon-\(tabLabel)\(isSelected ? "-filled" : "")")
-                .renderingMode(.template)
-                .resizable()
-                .frame(width: iconSize, height: iconSize)
-            // Tab label
-            Text(tabLabel.capitalized)
-                .font(.poppinsFont(8, weight: .semibold))
-        }
-        .frame(maxWidth: .infinity)
-        .foregroundColor(isSelected ? .accent : .dark10)
-        .padding(.top, 12)
-        .onTapGesture {
-            activeTab = thisTab
-        }
+        Text(thisTab.capitalized)
+            .foregroundColor(isSelected ? .white : .dark10)
+            .fontWeight(.medium)
+            .onTapGesture { activeTab = thisTab }
+            // Sliding underline indicator
+            .overlay(alignment: .bottom) {
+                if isSelected {
+                    Rectangle()
+                        .frame(height: 3)
+                        .foregroundColor(.accentColor)
+                        .offset(y: 6)
+                        .matchedGeometryEffect(id: "underline", in: namespace) // Sliding effect
+                }
+            }
+            .animation(.default.speed(2), value: isSelected)
     }
 }
 
 
 struct TabBarView: View {
-    @Binding var activeTab: Tab
+    @Namespace private var ns   // Shared scope to treat all tab underlines as one element
+
+    @Binding var activeTab: String
+    let tabs: [String]
 
     var body: some View {
-        HStack {
-            ForEach(Tab.allCases, id: \.self) { tab in
-                TabItemView(activeTab: $activeTab, thisTab: tab)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 32) {
+                ForEach(tabs, id: \.self) { tab in
+                    TabItem(activeTab: $activeTab, thisTab: tab, namespace: ns)
+                }
             }
+            .padding(.horizontal, xPadding)
+            .padding(.vertical, 16)
         }
-        .frame(height: 49)  // Standard iPhone UITabBar height
-        .padding(.horizontal, 8)
         .background(.dark2)
-        .overlay(alignment: .top) {
-            Divider()
-        }
     }
 }

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		222B368D30E022E600D8A292 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 222B368C30E022E600D8A292 /* Poppins-Medium.ttf */; };
 		224C552E2FFAEF0500C6CD65 /* Config.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 224C552D2FFAEF0500C6CD65 /* Config.xcconfig */; };
 		225F13022FFEE18E009A54B7 /* NTF-Grand-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 225F13012FFEE18E009A54B7 /* NTF-Grand-Bold.otf */; };
 		22792C802C9853890082BAC7 /* ChineseSuperLeagueApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22792C7F2C9853890082BAC7 /* ChineseSuperLeagueApp.swift */; };
@@ -22,6 +23,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		222B368C30E022E600D8A292 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Poppins-Medium.ttf"; sourceTree = "<group>"; };
 		224C552D2FFAEF0500C6CD65 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		225F13012FFEE18E009A54B7 /* NTF-Grand-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "NTF-Grand-Bold.otf"; sourceTree = "<group>"; };
 		22792C7C2C9853890082BAC7 /* CSL.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CSL.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -112,6 +114,7 @@
 				22D8E5D62F8D5DFF004299F6 /* NTF-Grand-Medium.otf */,
 				225F13012FFEE18E009A54B7 /* NTF-Grand-Bold.otf */,
 				22792C962C985A430082BAC7 /* Poppins-Regular.ttf */,
+				222B368C30E022E600D8A292 /* Poppins-Medium.ttf */,
 				22792C922C985A430082BAC7 /* Poppins-SemiBold.ttf */,
 				22792C932C985A430082BAC7 /* Poppins-Bold.ttf */,
 			);
@@ -195,6 +198,7 @@
 				225F13022FFEE18E009A54B7 /* NTF-Grand-Bold.otf in Resources */,
 				22792C9B2C985A430082BAC7 /* Poppins-Regular.ttf in Resources */,
 				22792C842C98538B0082BAC7 /* Assets.xcassets in Resources */,
+				222B368D30E022E600D8A292 /* Poppins-Medium.ttf in Resources */,
 				22D8E5D52F8D5DFA004299F6 /* NTF-Grand-Regular.otf in Resources */,
 				22792C982C985A430082BAC7 /* Poppins-Bold.ttf in Resources */,
 			);

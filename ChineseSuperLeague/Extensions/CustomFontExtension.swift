@@ -11,6 +11,8 @@ extension Font {
     // Poppins Font
     static func poppinsFont(_ size: CGFloat, weight: Font.Weight) -> Font {
         switch weight {
+        case .medium:
+            return .custom("Poppins-Medium", size: size)
         case .semibold:
             return .custom("Poppins-SemiBold", size: size)
         case .bold:
