@@ -6,13 +6,31 @@
 //
 
 import Foundation
+import os
+
+
+struct PlayerEvents: Identifiable {
+    let team: String
+    let player: (
+        id: Int,
+        firstName: String,
+        lastName: String?
+    )
+    var events: [(
+        timeElapsed: (Int, Int?),
+        type: String
+    )]
+
+    var id: Int { player.id }
+}
+
 
 @MainActor
 class MatchViewModel: ObservableObject {
     var match: Match
-    var events: [MatchEvent] = []
     var home: Team?
     var away: Team?
+    @Published var events: [MatchEvent] = []
 
     var status: MatchStatus
 
@@ -25,29 +43,37 @@ class MatchViewModel: ObservableObject {
 
     func loadMatch() async {
         do {
-            let matchDetails: MatchDetailsDTO = try await NetworkClient.fetch(path: "/matches/\(match.id)")
-            dump(matchDetails)
+            let matchId = self.match.id
 
-            try DatabaseService.store(as: MatchDetails.self, dtos: [matchDetails])
-            try DatabaseService.store(as: GoalEvent.self, dtos: matchDetails.events.filter { $0.eventType == "goal" }, foreignKey: match)
-            try DatabaseService.store(as: CardEvent.self, dtos: matchDetails.events.filter { $0.eventType == "card" }, foreignKey: match)
-            try DatabaseService.store(as: SubstitutionEvent.self, dtos: matchDetails.events.filter { $0.eventType == "sub" }, foreignKey: match)
-            try DatabaseService.store(as: VideoAssistEvent.self, dtos: matchDetails.events.filter { $0.eventType == "var" }, foreignKey: match)
-            try DatabaseService.store(as: MissEvent.self, dtos: matchDetails.events.filter { $0.eventType == "miss" }, foreignKey: match)
+            if try DatabaseService.hasNoEntries(
+                for: MatchEvent.self,
+                where: #Predicate { $0.match.id == matchId }
+            ) {
+                let matchDetails: MatchDetailsDTO = try await NetworkClient.fetch(path: "/matches/\(match.id)")
+
+                try DatabaseService.store(as: MatchDetails.self, dtos: [matchDetails])
+                try DatabaseService.store(as: GoalEvent.self, dtos: matchDetails.events.filter { $0.eventType == "goal" }, foreignKey: match)
+                try DatabaseService.store(as: CardEvent.self, dtos: matchDetails.events.filter { $0.eventType == "card" }, foreignKey: match)
+                try DatabaseService.store(as: SubstitutionEvent.self, dtos: matchDetails.events.filter { $0.eventType == "sub" }, foreignKey: match)
+                try DatabaseService.store(as: VideoAssistEvent.self, dtos: matchDetails.events.filter { $0.eventType == "var" }, foreignKey: match)
+                try DatabaseService.store(as: MissEvent.self, dtos: matchDetails.events.filter { $0.eventType == "miss" }, foreignKey: match)
+            } else {
+                Logger().info("Info: Events for this match have already been imported into the database")
+            }
 
             // Loading events for the selected match
-            let matchId = self.match.id
             events = try DatabaseService.queryAll(
                 for: MatchEvent.self,
                 where: #Predicate { $0.match.id == matchId }
             )
             .sorted { $0.seqNumber < $1.seqNumber }
-
-            try DatabaseService.deleteEvents()
         } catch {
             print(error)
         }
     }
+
+
+    // --- Match toolbar functions ---
 
     var primaryToolbarText: String {
         if status == .notStarted {
@@ -65,6 +91,82 @@ class MatchViewModel: ObservableObject {
             !Calendar.current.isDateInTomorrow(match.date) {
             return " • " + match.date.date
         } else {
+            return ""
+        }
+    }
+
+
+    // --- Match highlight functions ---
+
+    /// All goals in this match
+    func getGoals() -> [PlayerEvents] {
+        return events
+            .filter { $0.type == "goal" }
+            .compactMap { $0 as? GoalEvent }
+            // Group goals for players with multiple goals
+            .reduce(into: [PlayerEvents]()) { goalscorers, goal in
+                let player = (goal.goalscorerId, goal.goalscorerFirstName, goal.goalscorerLastName)
+                let event = (
+                    timeElapsed: (goal.timeRegular, goal.timeAdded),
+                    type: goal.goalType
+                )
+
+                if let index = goalscorers.firstIndex(where: { $0.player == player }) {
+                    goalscorers[index].events.append(event)
+                } else {
+                    goalscorers.append(
+                        PlayerEvents(team: goal.team, player: player, events: [event])
+                    )
+                }
+            }
+    }
+
+    /// All red cards in this match
+    func getRedCards() -> [PlayerEvents] {
+        return events
+            .filter { $0.type == "card" }
+            .compactMap { $0 as? CardEvent }
+            .filter { $0.cardType == "red" || $0.cardType == "yellow_red" }
+            .map { redCard in
+                PlayerEvents(
+                    team: redCard.team,
+                    player: (redCard.playerId, redCard.playerFirstName, redCard.playerLastName),
+                    events: [(
+                        timeElapsed: (redCard.timeRegular, redCard.timeAdded),
+                        type: "redCard"
+                    )]
+                )
+            }
+    }
+
+    /// Split an events list into home & away teams
+    func splitByTeam(events: [PlayerEvents]) -> (home: [PlayerEvents], away: [PlayerEvents]) {
+        return (events.filter { $0.team == "home" }, events.filter { $0.team == "away" })
+    }
+
+    /// Decide whether to display match highlights section
+    func hasHighlights(_ goals: [PlayerEvents], _ redCards: [PlayerEvents]) -> Bool {
+        return !goals.isEmpty || !redCards.isEmpty
+    }
+
+    /// Convert an events list to a string representation
+    static func eventsToString(_ events: [(
+        timeElapsed: (Int, Int?),
+        type: String
+    )]) -> String {
+        return events
+            .map { "\(minuteOfPlay(regular: $0.timeElapsed.0, added: $0.timeElapsed.1))\(eventTypeSuffix($0.type))" }
+            .joined(separator: ", ")
+    }
+
+    /// Select suffix based on the event type for the string representation
+    private static func eventTypeSuffix(_ type: String) -> String {
+        switch type {
+        case "penalty":
+            return " (P)"
+        case "own_goal":
+            return " (OG)"
+        default:
             return ""
         }
     }

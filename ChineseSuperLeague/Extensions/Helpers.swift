@@ -26,3 +26,13 @@ func minuteOfPlay(regular: Int, added: Int?) -> String {
     let added = added.map { "+\($0)" } ?? ""
     return "\(regular)\(added)'"
 }
+
+/// Compact representation of a player name
+func compactPlayerName(_ first: String, _ last: String?) -> String {
+    // TODO: Crude heuristic to guess player origin, subject to change
+    if let last, last.count < 6 {
+        return "\(last) \(first)"
+    } else {
+        return last ?? first
+    }
+}
