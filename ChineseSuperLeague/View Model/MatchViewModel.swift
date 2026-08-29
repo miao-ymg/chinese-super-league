@@ -30,7 +30,10 @@ class MatchViewModel: ObservableObject {
     var match: Match
     var home: Team?
     var away: Team?
-    var status: MatchStatus
+
+    var matchId: Int { self.match.id }
+    var status: MatchStatus { MatchStatus(match.status) }
+
     @Published var events: [MatchEvent] = []
 
     var summaryHeight: CGFloat = 0
@@ -40,37 +43,48 @@ class MatchViewModel: ObservableObject {
         self.match = match
         self.home = home
         self.away = away
-        self.status = MatchStatus(match.status)
     }
 
-    func loadMatch() async {
-        do {
-            let matchId = self.match.id
 
-            if try DatabaseService.hasNoEntries(
+    /// Sync details & events for the selected match
+    func syncDetails() async {
+        do {
+            // TODO: Conditions when to sync
+            guard try DatabaseService.hasNoEntries(
                 for: MatchEvent.self,
                 where: #Predicate { $0.match.id == matchId }
-            ) {
-                let matchDetails: MatchDetailsDTO = try await NetworkClient.fetch(path: "/matches/\(match.id)")
-
-                try DatabaseService.store(as: MatchDetails.self, dtos: [matchDetails])
-                try DatabaseService.store(as: GoalEvent.self, dtos: matchDetails.events.filter { $0.eventType == "goal" }, foreignKey: match)
-                try DatabaseService.store(as: CardEvent.self, dtos: matchDetails.events.filter { $0.eventType == "card" }, foreignKey: match)
-                try DatabaseService.store(as: SubstitutionEvent.self, dtos: matchDetails.events.filter { $0.eventType == "sub" }, foreignKey: match)
-                try DatabaseService.store(as: VideoAssistEvent.self, dtos: matchDetails.events.filter { $0.eventType == "var" }, foreignKey: match)
-                try DatabaseService.store(as: MissEvent.self, dtos: matchDetails.events.filter { $0.eventType == "miss" }, foreignKey: match)
-            } else {
-                Logger().info("Info: Events for this match have already been imported into the database")
+            ) else {
+                Logger().info("INFO: Match details have already been synched")
+                return
             }
 
-            // Loading events for the selected match
+            // API request
+            let matchDetails: MatchDetailsDTO = try await NetworkClient.fetch(path: "/matches/\(match.id)")
+
+            // Store match details
+            try DatabaseService.store(as: MatchDetails.self, dtos: [matchDetails])
+
+            // Store match events
+            try DatabaseService.store(as: GoalEvent.self, dtos: matchDetails.events.filter { $0.eventType == "goal" }, foreignKey: match)
+            try DatabaseService.store(as: CardEvent.self, dtos: matchDetails.events.filter { $0.eventType == "card" }, foreignKey: match)
+            try DatabaseService.store(as: SubstitutionEvent.self, dtos: matchDetails.events.filter { $0.eventType == "sub" }, foreignKey: match)
+            try DatabaseService.store(as: VideoAssistEvent.self, dtos: matchDetails.events.filter { $0.eventType == "var" }, foreignKey: match)
+            try DatabaseService.store(as: MissEvent.self, dtos: matchDetails.events.filter { $0.eventType == "miss" }, foreignKey: match)
+        } catch {
+            Logger().error("Failed synching details & events for the selected match: \(error)")
+        }
+    }
+
+    /// Load events for the selected match
+    func loadEvents() {
+        do {
             events = try DatabaseService.queryAll(
                 for: MatchEvent.self,
                 where: #Predicate { $0.match.id == matchId }
             )
             .sorted { $0.seqNumber < $1.seqNumber }
         } catch {
-            print(error)
+            Logger().error("Failed loading events for the selected match: \(error)")
         }
     }
 

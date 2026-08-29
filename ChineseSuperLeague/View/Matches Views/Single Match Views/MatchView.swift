@@ -120,7 +120,8 @@ struct MatchView: View {
         .background(.dark2)
         .navigationBarBackButtonHidden(true)
         .task {
-            await vm.loadMatch()
+            await vm.syncDetails()
+            vm.loadEvents()
         }
     }
 }
