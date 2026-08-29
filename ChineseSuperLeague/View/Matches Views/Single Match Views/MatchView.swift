@@ -90,7 +90,7 @@ struct MatchView: View {
                                     switch tabs.firstIndex(of: activeTab) {
                                     case 0:     Text("Events")
                                     case 1:     Text("Lineups")
-                                    case 2:     Text("Stats & Info")
+                                    case 2:     MatchStatsView(vm: vm)
                                     default:    Color.clear
                                     }
                                 }

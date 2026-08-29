@@ -46,6 +46,8 @@ class MatchViewModel: ObservableObject {
     }
 
 
+    // --- Data synching functions ---
+
     /// Sync details & events for the selected match
     func syncDetails() async {
         do {
@@ -74,6 +76,21 @@ class MatchViewModel: ObservableObject {
             Logger().error("Failed synching details & events for the selected match: \(error)")
         }
     }
+
+    /// Sync stats for the selected match
+    func syncStats() async {
+        do {
+            // API request
+            let matchStats: MatchStatsDTO = try await NetworkClient.fetch(path: "/matches/\(match.id)/stats")
+
+            dump(matchStats)
+        } catch {
+            Logger().error("Failed synching stats for the selected match: \(error)")
+        }
+    }
+
+
+    // --- Data loading functions ---
 
     /// Load events for the selected match
     func loadEvents() {
