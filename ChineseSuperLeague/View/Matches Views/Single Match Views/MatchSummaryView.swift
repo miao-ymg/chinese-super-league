@@ -209,6 +209,7 @@ struct MatchSummaryView: View {
                         )
                     }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height + yPadding } action: { vm.highlightsHeight = $0 }
             }
         }
         .frame(maxWidth: .infinity)
@@ -219,5 +220,6 @@ struct MatchSummaryView: View {
                 applyTeamColor(vm.away?.color, fallback: .dark6)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { vm.summaryHeight = $0 }
     }
 }

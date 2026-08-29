@@ -30,9 +30,11 @@ class MatchViewModel: ObservableObject {
     var match: Match
     var home: Team?
     var away: Team?
+    var status: MatchStatus
     @Published var events: [MatchEvent] = []
 
-    var status: MatchStatus
+    var summaryHeight: CGFloat = 0
+    var highlightsHeight: CGFloat = 0
 
     init(match: Match, home: Team?, away: Team?) {
         self.match = match
@@ -169,5 +171,12 @@ class MatchViewModel: ObservableObject {
         default:
             return ""
         }
+    }
+
+
+    // --- Match summary overlay ---
+
+    var scoreboardHeight: CGFloat {
+        return summaryHeight - highlightsHeight
     }
 }

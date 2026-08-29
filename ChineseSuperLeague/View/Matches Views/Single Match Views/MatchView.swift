@@ -63,6 +63,7 @@ struct MatchView: View {
 
     private let tabs = ["Events", "Lineups", "Stats & Info"]
     @State private var activeTab: String = "Events"
+    @State private var overscroll: CGFloat = 0
 
     init(match: Match, home: Team?, away: Team?) {
         _vm = StateObject(wrappedValue: MatchViewModel(match: match, home: home, away: away))
@@ -70,23 +71,51 @@ struct MatchView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // 1) Match toolbar
             MatchToolbar(vm: vm)
 
-            MatchSummaryView(vm: vm)
+            GeometryReader { geo in
+                ZStack(alignment: .top) {
+                    // 2) Match summary
+                    MatchSummaryView(vm: vm)
 
-            TabBarView(activeTab: $activeTab, tabs: tabs)
+                    ScrollView(showsIndicators: false) {
+                        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) { // Pin tab bar to the top
+                            Color.clear // Placeholder as tall as highlights section
+                                .frame(height: vm.highlightsHeight)
 
-            // Active tab content
-            Group {
-                switch tabs.firstIndex(of: activeTab) {
-                case 0:     Text("Events")
-                case 1:     Text("Lineups")
-                case 2:     Text("Stats & Info")
-                default:    Color.clear
+                            Section {
+                                // 4) Active tab content
+                                Group {
+                                    switch tabs.firstIndex(of: activeTab) {
+                                    case 0:     Text("Events")
+                                    case 1:     Text("Lineups")
+                                    case 2:     Text("Stats & Info")
+                                    default:    Color.clear
+                                    }
+                                }
+                                .frame(
+                                    maxWidth: .infinity,
+                                    minHeight: geo.size.height - vm.scoreboardHeight - 56, // Approx visible tab content height
+                                    alignment: .top
+                                )
+                                .background(.dark1)
+                            } header: {
+                                // 3) Tab bar
+                                TabBarView(activeTab: $activeTab, tabs: tabs)
+                                    .offset(y: overscroll)
+                            }
+                        }
+                    }
+                    .padding(.top, vm.scoreboardHeight) // Ensure visibility of scoreboard
+                    .onScrollGeometryChange(for: CGFloat.self) { // Pin tab bar to the bottom
+                        min(0, $0.contentOffset.y)
+                    } action: {
+                        overscroll = $1
+                    }
                 }
+                .background(.dark1)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.dark1)
         }
         .background(.dark2)
         .navigationBarBackButtonHidden(true)
