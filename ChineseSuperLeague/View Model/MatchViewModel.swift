@@ -35,6 +35,7 @@ class MatchViewModel: ObservableObject {
     var status: MatchStatus { MatchStatus(match.status) }
 
     @Published var events: [MatchEvent] = []
+    @Published var stats: [String: (home: Int, away: Int)] = [:]
 
     var summaryHeight: CGFloat = 0
     var highlightsHeight: CGFloat = 0
@@ -80,10 +81,26 @@ class MatchViewModel: ObservableObject {
     /// Sync stats for the selected match
     func syncStats() async {
         do {
+            // TODO: Conditions when to sync
+            guard try DatabaseService.hasNoEntries(
+                for: MatchStat.self,
+                where: #Predicate { $0.match.id == matchId }
+            ) else {
+                Logger().info("INFO: Match stats have already been synched")
+                return
+            }
+
             // API request
             let matchStats: MatchStatsDTO = try await NetworkClient.fetch(path: "/matches/\(match.id)/stats")
 
-            dump(matchStats)
+            // Store match stats
+            for stat in Mirror(reflecting: matchStats).children {
+                guard let type = stat.label?.camelToUpperSnakeCase, // Convert stat variable name to string ID
+                      let dto = stat.value as? HomeAwayValuesDTO,
+                      dto.home != nil, dto.away != nil else { continue } // Avoid writing empty models into DB
+
+                try DatabaseService.store(as: MatchStat.self, dtos: [dto], foreignKey: match, category: type)
+            }
         } catch {
             Logger().error("Failed synching stats for the selected match: \(error)")
         }
@@ -102,6 +119,22 @@ class MatchViewModel: ObservableObject {
             .sorted { $0.seqNumber < $1.seqNumber }
         } catch {
             Logger().error("Failed loading events for the selected match: \(error)")
+        }
+    }
+
+    /// Load stats for the selected match
+    func loadStats() {
+        do {
+            let models = try DatabaseService.queryAll(
+                for: MatchStat.self,
+                where: #Predicate { $0.match.id == matchId }
+            )
+
+            stats = Dictionary(uniqueKeysWithValues: models.compactMap {
+                ($0.type, ($0.home, $0.away)) as? (String, (Int, Int))
+            })
+        } catch {
+            Logger().error("Failed loading stats for the selected match: \(error)")
         }
     }
 

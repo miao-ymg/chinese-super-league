@@ -13,31 +13,46 @@ import os
 enum DatabaseService {
     private static let context = modelContainer.mainContext
 
-    /// Generic SwiftData storage method for any model type
-    static func store<M: PersistableModel>(as type: M.Type, dtos: [M.DTO]) throws {
+    /// a) Persistently store normal model types
+    static func store<M: PersistableModel>(
+        as type: M.Type,
+        dtos: [M.DTO]
+    ) throws {
+        try persist(dtos) { M(from: $0) }
+    }
+
+    /// b) Persistently store model types with foreign key
+    static func store<M: PersistableModelWithFK>(
+        as type: M.Type,
+        dtos: [M.DTO],
+        foreignKey: M.FK
+    ) throws {
+        try persist(dtos) { M(from: $0, foreignKey: foreignKey) }
+    }
+
+    /// c) Persistently store model types with foreign key, category provided externally
+    static func store<M: PersistableModelWithCategoryAndFK>(
+        as type: M.Type,
+        dtos: [M.DTO],
+        foreignKey: M.FK,
+        category: String
+    ) throws {
+        try persist(dtos) { M(from: $0, foreignKey: foreignKey, category: category) }
+    }
+
+    /// Shared SwiftData storage helper method
+    private static func persist<M: PersistentModel, DTO>(_ dtos: [DTO], constructor: (DTO) -> M) throws {
         let modelType = String(describing: M.self)
         Logger().info("Storing '\(modelType)' entities in DB ..")
 
         for dto in dtos {
-            let entity = M(from: dto)
+            let entity = constructor(dto)
             context.insert(entity)
         }
         try context.save()
         Logger().info("Successfully stored '\(modelType)' entities!")
     }
 
-    /// SwiftData storage method for model types with foreign keys
-    static func store<M: PersistableModelWithFK>(as type: M.Type, dtos: [M.DTO], foreignKey: M.FK) throws {
-        let modelType = String(describing: M.self)
-        Logger().info("Storing '\(modelType)' entities in DB ..")
-
-        for dto in dtos {
-            let entity = M(from: dto, foreignKey: foreignKey)
-            context.insert(entity)
-        }
-        try context.save()
-        Logger().info("Successfully stored '\(modelType)' entities!")
-    }
 
     // (Temporary)
     static func deleteEvents() throws {

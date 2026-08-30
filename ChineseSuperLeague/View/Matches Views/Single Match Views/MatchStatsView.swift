@@ -12,10 +12,13 @@ struct MatchStatsView: View {
 
     var body: some View {
         VStack {
-            Text("Stats & Info")
+            ForEach(vm.stats.sorted { $0.key < $1.key }, id: \.key) { stat in
+                Text("\(stat.key): \(stat.value.home)-\(stat.value.away)")
+            }
         }
         .task {
             await vm.syncStats()
+            vm.loadStats()
         }
     }
 }

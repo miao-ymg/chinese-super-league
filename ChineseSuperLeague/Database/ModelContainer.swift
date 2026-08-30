@@ -20,6 +20,7 @@ let modelContainer: ModelContainer = {
         MissEvent.self,
         SubstitutionEvent.self,
         VideoAssistEvent.self,
+        MatchStat.self,
         Standing.self,
         Team.self
     ])
